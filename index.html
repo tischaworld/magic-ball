@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Волшебное предсказание</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      color: white;
+      background:
+        radial-gradient(circle at top, #394b9b, #11142f 70%);
+    }
+
+    .card {
+      width: min(90%, 420px);
+      text-align: center;
+      padding: 28px 20px;
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 28px;
+      text-shadow: 0 0 12px #9db8ff;
+    }
+
+    .ball {
+      position: relative;
+      width: 270px;
+      height: 270px;
+      margin: 0 auto 25px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 7px solid #dce5ff;
+      background:
+        radial-gradient(circle at 35% 25%,
+          rgba(255,255,255,.55),
+          rgba(110,150,255,.35) 22%,
+          rgba(30,40,130,.75) 65%),
+        #1d2c87;
+      box-shadow:
+        0 0 15px #fff,
+        0 0 40px #718dff,
+        inset -20px -20px 50px rgba(0,0,50,.6);
+    }
+
+    .ball::after {
+      content: "";
+      position: absolute;
+      width: 80px;
+      height: 30px;
+      top: 22px;
+      left: 45px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.3);
+      transform: rotate(-25deg);
+      filter: blur(5px);
+    }
+
+    .stand {
+      width: 150px;
+      height: 30px;
+      margin: -20px auto 0;
+      border-radius: 50%;
+      background: linear-gradient(#dce5ff, #6674c7);
+      box-shadow: 0 8px 18px rgba(0,0,0,.4);
+    }
+
+    .message {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 35px;
+      font-size: 22px;
+      line-height: 1.3;
+      font-weight: bold;
+      text-shadow: 0 2px 5px #111;
+    }
+
+    button {
+      border: 0;
+      border-radius: 30px;
+      padding: 14px 25px;
+      color: #17205e;
+      background: #fff;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0,0,0,.3);
+    }
+
+    button:active {
+      transform: scale(.96);
+    }
+
+    .hint {
+      margin-top: 16px;
+      opacity: .8;
+      font-size: 14px;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -25px;
+      z-index: 2;
+      color: white;
+      pointer-events: none;
+      animation: fall linear forwards;
+      text-shadow: 0 0 5px white;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(320px) rotate(360deg);
+        opacity: .1;
+      }
+    }
+
+    .shake {
+      animation: shake .5s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(0); }
+      25% { transform: rotate(-5deg); }
+      50% { transform: rotate(5deg); }
+      75% { transform: rotate(-3deg); }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <h1>🔮 Волшебный шар</h1>
+
+    <div class="ball" id="ball">
+      <div class="message" id="message">
+        Потряси меня ✨
+      </div>
+    </div>
+
+    <div class="stand"></div>
+
+    <br>
+
+    <button id="shakeButton">Потрясти шар</button>
+
+    <div class="hint">
+      Можно нажать кнопку или потрясти телефон
+    </div>
+  </main>
+
+  <script>
+    const ball = document.getElementById("ball");
+    const message = document.getElementById("message");
+    const shakeButton = document.getElementById("shakeButton");
+
+    const predictions = [
+      "Сегодня тебя ждёт приятный сюрприз ✨",
+      "Скоро исполнится твоё маленькое желание 💫",
+      "Тебя ждёт встреча, которая подарит улыбку 💙",
+      "Удача уже идёт к тебе 🍀",
+      "Впереди день, полный чудес ❄️",
+      "Кто-то готовит для тебя добрые слова 💌",
+      "Твоё самое смелое желание ближе, чем кажется 🌟"
+    ];
+
+    let lastShake = 0;
+    let lastAcceleration = null;
+
+    function showPrediction() {
+      const prediction =
+        predictions[Math.floor(Math.random() * predictions.length)];
+
+      message.textContent = prediction;
+      ball.classList.remove("shake");
+
+      // Перезапуск CSS-анимации
+      void ball.offsetWidth;
+      ball.classList.add("shake");
+
+      createSnow();
+    }
+
+    function createSnow() {
+      for (let i = 0; i < 35; i++) {
+        const snowflake = document.createElement("span");
+
+        snowflake.className = "snowflake";
+        snowflake.textContent = Math.random() > 0.5 ? "❄" : "✦";
+        snowflake.style.left = Math.random() * 95 + "%";
+        snowflake.style.fontSize = 10 + Math.random() * 15 + "px";
+        snowflake.style.animationDuration =
+          1.5 + Math.random() * 2 + "s";
+        snowflake.style.animationDelay =
+          Math.random() * 0.8 + "s";
+
+        ball.appendChild(snowflake);
+
+        setTimeout(() => {
+          snowflake.remove();
+        }, 4000);
+      }
+    }
+
+    shakeButton.addEventListener("click", showPrediction);
+
+    // Запрос разрешения на датчики в iPhone/iPad
+    async function enableMotion() {
+      if (
+        typeof DeviceMotionEvent !== "undefined" &&
+        typeof DeviceMotionEvent.requestPermission === "function"
+      ) {
+        try {
+          const permission = await DeviceMotionEvent.requestPermission();
+
+          if (permission === "granted") {
+            window.addEventListener("devicemotion", detectShake);
+          }
+        } catch (error) {
+          console.log("Доступ к датчикам не разрешён");
+        }
+      } else {
+        window.addEventListener("devicemotion", detectShake);
+      }
+    }
+
+    function detectShake(event) {
+      const acceleration = event.accelerationIncludingGravity;
+
+      if (!acceleration) return;
+
+      if (lastAcceleration) {
+        const delta =
+          Math.abs(acceleration.x - lastAcceleration.x) +
+          Math.abs(acceleration.y - lastAcceleration.y) +
+          Math.abs(acceleration.z - lastAcceleration.z);
+
+        const now = Date.now();
+
+        if (delta > 25 && now - lastShake > 1800) {
+          lastShake = now;
+          showPrediction();
+        }
+      }
+
+      lastAcceleration = {
+        x: acceleration.x || 0,
+        y: acceleration.y || 0,
+        z: acceleration.z || 0
+      };
+    }
+
+    // На iPhone доступ к датчику обычно появляется после нажатия
+    shakeButton.addEventListener("click", enableMotion, { once: true });
+  </script>
+</body>
+</html>
